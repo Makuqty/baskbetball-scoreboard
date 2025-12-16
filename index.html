@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Professional Basketball Scoreboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+:root {
+    --court-orange: #FF6B35;
+    --court-brown: #8B4513;
+    --net-white: #FFFFFF;
+    --scoreboard-black: #1a1a1a;
+    --led-green: #00FF41;
+    --led-red: #FF073A;
+    --shadow-dark: rgba(0,0,0,0.3);
+    --gradient-court: linear-gradient(135deg, #FF6B35 0%, #D2691E 100%);
+    --gradient-scoreboard: linear-gradient(145deg, #2c2c2c 0%, #1a1a1a 100%);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+    background: var(--gradient-court);
+    min-height: 100vh;
+    padding: 10px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 2px, transparent 2px),
+        radial-gradient(circle at 75% 75%, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 50px 50px;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.container {
+    width: 100%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 15px;
+    color: var(--net-white);
+    text-shadow: 2px 2px 4px var(--shadow-dark);
+    flex-shrink: 0;
+}
+
+.header h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: 3rem;
+    font-weight: 900;
+    margin: 0;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.header .subtitle {
+    font-size: 1.2rem;
+    font-weight: 300;
+    margin-top: 10px;
+    opacity: 0.9;
+}
+
+/* MAIN SCOREBOARD */
+.scoreboard {
+    background: var(--gradient-scoreboard);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 15px;
+    box-shadow: 
+        0 20px 40px var(--shadow-dark),
+        inset 0 1px 0 rgba(255,255,255,0.1);
+    border: 3px solid #333;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 20px;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.team-panel {
+    text-align: center;
+    background: rgba(255,255,255,0.05);
+    padding: 30px 20px;
+    border-radius: 15px;
+    border: 2px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+}
+
+.team-panel input {
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid var(--court-orange);
+    font-family: 'Orbitron', monospace;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--net-white);
+    width: 100%;
+    padding: 10px 0;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.team-panel input:focus {
+    outline: none;
+    border-bottom-color: var(--led-green);
+}
+
+.score {
+    font-family: 'Orbitron', monospace;
+    font-size: 5rem;
+    font-weight: 900;
+    margin: 20px 0;
+    color: var(--led-green);
+    text-shadow: 0 0 20px var(--led-green);
+    letter-spacing: 5px;
+}
+
+.timeout {
+    margin-top: 20px;
+    font-size: 1.1rem;
+    color: var(--net-white);
+    font-weight: 500;
+}
+
+.timeout span {
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    color: var(--court-orange);
+    font-size: 1.3rem;
+}
+
+/* CENTER PANEL */
+.center-panel {
+    text-align: center;
+    background: rgba(0,0,0,0.8);
+    padding: 30px 25px;
+    border-radius: 15px;
+    border: 3px solid var(--court-orange);
+    box-shadow: 0 0 30px rgba(255,107,53,0.3);
+}
+
+.timer-display {
+    font-family: 'Orbitron', monospace;
+    font-size: 3.5rem;
+    font-weight: 900;
+    margin: 15px 0;
+    color: var(--led-red);
+    text-shadow: 0 0 15px var(--led-red);
+    text-align: center;
+    border: none;
+    background: transparent;
+    width: 100%;
+    letter-spacing: 3px;
+}
+
+.timer-display:focus {
+    outline: none;
+    color: var(--led-green);
+    text-shadow: 0 0 15px var(--led-green);
+}
+
+.timer-label {
+    font-size: 0.9rem;
+    color: var(--court-orange);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+}
+
+/* BUTTONS */
+button {
+    background: var(--gradient-court);
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-family: 'Roboto', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--net-white);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 15px rgba(255,107,53,0.3);
+    margin: 3px;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255,107,53,0.4);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #FF073A 0%, #C41E3A 100%);
+    box-shadow: 0 4px 15px rgba(255,7,58,0.3);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #00FF41 0%, #00CC33 100%);
+    color: #000;
+    box-shadow: 0 4px 15px rgba(0,255,65,0.3);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+    box-shadow: 0 4px 15px rgba(108,117,125,0.3);
+}
+
+.team-fouls {
+    margin-top: 15px;
+    font-size: 1rem;
+    color: var(--net-white);
+    font-weight: 500;
+}
+
+.team-fouls span {
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    color: var(--court-orange);
+    font-size: 1.1rem;
+}
+
+.bonus-indicator {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 4px 8px;
+    background: var(--led-red);
+    color: var(--net-white);
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.possession-arrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--court-orange);
+    font-weight: 600;
+}
+
+.possession-arrow i {
+    font-size: 1.5rem;
+    transition: transform 0.3s ease;
+}
+
+.possession-left {
+    transform: rotate(180deg);
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 15px 0;
+}
+
+.row input, .row select {
+    background: rgba(255,255,255,0.1);
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    padding: 10px 15px;
+    font-size: 1rem;
+    color: var(--net-white);
+    font-family: 'Orbitron', monospace;
+    font-weight: 600;
+}
+
+.enhanced-dropdown {
+    background: var(--gradient-scoreboard);
+    border: 3px solid var(--court-orange);
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-size: 1.1rem;
+    color: var(--net-white);
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 0 15px rgba(255,107,53,0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 150px;
+}
+
+.enhanced-dropdown:hover {
+    border-color: var(--led-green);
+    box-shadow: 0 0 20px rgba(0,255,65,0.4);
+}
+
+.enhanced-dropdown:focus {
+    outline: none;
+    border-color: var(--led-green);
+    box-shadow: 0 0 25px rgba(0,255,65,0.5);
+}
+
+.enhanced-dropdown option {
+    background: var(--scoreboard-black);
+    color: var(--net-white);
+    padding: 10px;
+    font-family: 'Orbitron', monospace;
+    font-weight: 600;
+}
+
+.row input:focus, .row select:focus {
+    outline: none;
+    border-color: var(--court-orange);
+    box-shadow: 0 0 10px rgba(255,107,53,0.3);
+}
+
+.period-indicator {
+    display: inline-block;
+    background: var(--gradient-court);
+    color: var(--net-white);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    box-shadow: 0 4px 15px rgba(255,107,53,0.3);
+    margin-left: 10px;
+}
+
+.row label {
+    color: var(--net-white);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* PLAYERS SECTION */
+.players {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 15px;
+    flex: 1;
+    min-height: 0;
+}
+
+.player-panel {
+    background: var(--gradient-scoreboard);
+    border-radius: 15px;
+    padding: 15px;
+    border: 2px solid rgba(255,255,255,0.1);
+    box-shadow: 0 10px 30px var(--shadow-dark);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.player-panel h3 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+    margin: 0 0 20px 0;
+    color: var(--court-orange);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    border-bottom: 2px solid var(--court-orange);
+    padding-bottom: 10px;
+}
+
+.player-list {
+    margin-top: 15px;
+}
+
+.player-item {
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s ease;
+}
+
+.player-item:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: var(--court-orange);
+}
+
+.player-info {
+    color: var(--net-white);
+}
+
+.player-name {
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+}
+
+.player-stats {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    color: var(--court-orange);
+}
+
+.player-on-court {
+    border-left: 4px solid var(--led-green);
+}
+
+.player-off-court {
+    opacity: 0.7;
+    border-left: 4px solid #666;
+}
+
+.player-controls {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.player-controls button {
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    min-width: 45px;
+}
+
+/* ADD PLAYER SECTION */
+.add-player-section {
+    background: rgba(0,0,0,0.6);
+    border-radius: 15px;
+    padding: 15px;
+    margin-top: 15px;
+    border: 2px solid rgba(255,255,255,0.1);
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.add-player-section h3 {
+    color: var(--net-white);
+    font-family: 'Orbitron', monospace;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+/* POPUP STYLES */
+.popup-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(5px);
+}
+
+.popup-box {
+    background: var(--gradient-scoreboard);
+    border-radius: 20px;
+    padding: 40px;
+    border: 3px solid var(--court-orange);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    text-align: center;
+    max-width: 400px;
+    width: 90%;
+}
+
+.popup-box h2 {
+    font-family: 'Orbitron', monospace;
+    color: var(--court-orange);
+    margin-bottom: 20px;
+    font-size: 1.8rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.popup-box p {
+    color: var(--net-white);
+    font-size: 1.1rem;
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.popup-box button {
+    width: 100%;
+    padding: 15px;
+    font-size: 1.1rem;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 1200px) {
+    .scoreboard {
+        grid-template-columns: 1fr;
+        gap: 30px;
+        text-align: center;
+    }
+    
+    .score {
+        font-size: 4rem;
+    }
+    
+    .timer-display {
+        font-size: 3rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .players {
+        grid-template-columns: 1fr;
+    }
+    
+    .header h1 {
+        font-size: 2rem;
+    }
+    
+    .score {
+        font-size: 3rem;
+    }
+    
+    .timer-display {
+        font-size: 2.5rem;
+    }
+    
+    .player-controls {
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+
+/* FINISH GAME BUTTON */
+.finish-game-container {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.finish-game-btn {
+    background: var(--gradient-scoreboard);
+    border: 3px solid var(--led-red);
+    color: var(--led-red);
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    font-size: 1.2rem;
+    padding: 15px 30px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    box-shadow: 0 0 20px rgba(255,7,58,0.3);
+}
+
+.finish-game-btn:hover {
+    background: var(--led-red);
+    color: var(--net-white);
+    box-shadow: 0 0 30px rgba(255,7,58,0.5);
+}
+
+/* NOTIFICATIONS */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: var(--gradient-scoreboard);
+    border: 2px solid var(--court-orange);
+    border-radius: 10px;
+    padding: 15px 20px;
+    color: var(--net-white);
+    font-family: 'Orbitron', monospace;
+    font-weight: 600;
+    z-index: 2000;
+    transform: translateX(400px);
+    transition: transform 0.3s ease;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    min-width: 300px;
+}
+
+.notification.show {
+    transform: translateX(0);
+}
+
+.notification.error {
+    border-color: var(--led-red);
+    color: var(--led-red);
+}
+
+.notification.success {
+    border-color: var(--led-green);
+    color: var(--led-green);
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div class="header">
+        <h1><i class="bi bi-trophy"></i> Basketball Scoreboard</h1>
+        <div class="subtitle">Professional Digital Scoring System</div>
+    </div>
+
+    <div class="finish-game-container">
+        <button class="finish-game-btn" onclick="finishGame()"><i class="bi bi-flag-fill"></i> Finish Game</button>
+        <button class="finish-game-btn" onclick="newGame()" style="margin-left: 15px; border-color: var(--court-orange); color: var(--court-orange);"><i class="bi bi-arrow-clockwise"></i> New Game</button>
+    </div>
+
+    <!-- SAVE/LOAD TEAM SECTION -->
+    <div class="add-player-section">
+        <h3><i class="bi bi-save-fill"></i> Save Current Team</h3>
+        <div class="row">
+            <select id="saveTeamSlot" class="enhanced-dropdown" onchange="updateSaveTeamOptions()">
+                <option value="A" id="saveTeamAOption">Save Team A</option>
+                <option value="B" id="saveTeamBOption">Save Team B</option>
+            </select>
+            <button onclick="saveCurrentTeam()">Save Team</button>
+        </div>
+    </div>
+
+    <!-- SELECT TEAM SECTION -->
+    <div class="add-player-section">
+        <h3><i class="bi bi-arrow-down-circle-fill"></i> Load Saved Team</h3>
+        <div class="row">
+            <select id="savedTeamsSelect" class="enhanced-dropdown">
+                <option value="">Select Saved Team</option>
+            </select>
+            <select id="loadTeamSlot" class="enhanced-dropdown">
+                <option value="A">Load as Team A</option>
+                <option value="B">Load as Team B</option>
+            </select>
+            <button onclick="loadSavedTeam()">Load Team</button>
+            <button onclick="refreshSavedTeams()">Refresh</button>
+        </div>
+    </div>
+
+    <!-- SCOREBOARD -->
+    <div class="scoreboard">
+
+        <!-- TEAM A -->
+        <div class="team-panel">
+            <input id="teamAName" value="" placeholder="Enter Team A Name" onchange="saveTeamName('A')">
+            <div id="teamAScore" class="score">0</div>
+            <div class="timeout">
+                Timeouts: <span id="timeoutA">7</span>
+                <div class="button-group" style="margin-top: 8px;">
+                    <button onclick="adjustTimeout('A',1)">+</button>
+                    <button onclick="adjustTimeout('A',-1)">-</button>
+                </div>
+            </div>
+            <div class="team-fouls">
+                Team Fouls: <span id="teamFoulsA">0</span>
+                <div class="button-group" style="margin-top: 8px;">
+                    <button onclick="addTeamFoul('A')">+F</button>
+                </div>
+                <span id="bonusA" class="bonus-indicator"></span>
+            </div>
+        </div>
+
+        <!-- CENTER -->
+        <div class="center-panel">
+            <div class="control-group">
+                <div class="timer-label">Game Clock</div>
+                <input id="gameTimer" class="timer-display" value="12:00">
+            </div>
+            
+            <div class="control-group">
+                <div class="timer-label">Shot Clock</div>
+                <input id="shotClock" class="timer-display" value="24">
+            </div>
+
+            <div class="button-group">
+                <button id="masterStartStop" class="btn-success" onclick="toggleMasterTimer()"><i class="bi bi-play-fill"></i> Start</button>
+                <button onclick="resetAllTimers()"><i class="bi bi-arrow-clockwise"></i> Reset</button>
+                <button onclick="resetShotClock()"><i class="bi bi-stopwatch"></i> Reset Shot</button>
+            </div>
+
+            <div class="row">
+                <label>Period:</label>
+                <select id="quarterSelect" onchange="changeQuarter()" class="enhanced-dropdown">
+                    <option value="Q1">1st Quarter</option>
+                    <option value="Q2">2nd Quarter</option>
+                    <option value="HALFTIME">Halftime</option>
+                    <option value="Q3">3rd Quarter</option>
+                    <option value="Q4">4th Quarter</option>
+                    <option value="OT">Overtime</option>
+                </select>
+            </div>
+
+            <div class="row">
+                <div class="possession-arrow">
+                    <i class="bi bi-arrow-right" id="possessionArrow"></i>
+                    <span>Possession</span>
+                </div>
+                <button onclick="togglePossession()">Switch</button>
+            </div>
+
+            <div class="row">
+                <label>Game Event:</label>
+                <select id="gameEventSelect" class="enhanced-dropdown" onchange="handleGameEvent()">
+                    <option value="">Select Event</option>
+                    <option value="FOUL">Foul</option>
+                    <option value="VIOLATION">Violation</option>
+                    <option value="OUT_OF_BOUNDS">Out of Bounds</option>
+                    <option value="JUMP_BALL">Jump Ball</option>
+                    <option value="TIMEOUT">Timeout</option>
+                    <option value="SUBSTITUTION">Substitution</option>
+                    <option value="INJURY">Injury</option>
+                    <option value="REVIEW">Review</option>
+                    <option value="FREE_THROW">Free Throw</option>
+                    <option value="MADE_BASKET_LAST2MIN">Made Basket (Last 2min)</option>
+                    <option value="END_PERIOD">End Period</option>
+                    <option value="END_GAME">End Game</option>
+                    <option value="OFFICIAL_STOP">Official Stop</option>
+                </select>
+            </div>
+
+            <div class="button-group">
+                <button onclick="changePossession('turnover')">Turnover</button>
+                <button onclick="changePossession('steal')">Steal</button>
+                <button onclick="changePossession('rebound')">Def Reb</button>
+                <button onclick="changePossession('violation')">Violation</button>
+                <button onclick="changePossession('foul')">Off Foul</button>
+            </div>
+
+        </div>
+
+        <!-- TEAM B -->
+        <div class="team-panel">
+            <input id="teamBName" value="" placeholder="Enter Team B Name" onchange="saveTeamName('B')">
+            <div id="teamBScore" class="score">0</div>
+            <div class="timeout">
+                Timeouts: <span id="timeoutB">7</span>
+                <div class="button-group" style="margin-top: 8px;">
+                    <button onclick="adjustTimeout('B',1)">+</button>
+                    <button onclick="adjustTimeout('B',-1)">-</button>
+                </div>
+            </div>
+            <div class="team-fouls">
+                Team Fouls: <span id="teamFoulsB">0</span>
+                <div class="button-group" style="margin-top: 8px;">
+                    <button onclick="addTeamFoul('B')">+F</button>
+                </div>
+                <span id="bonusB" class="bonus-indicator"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- PLAYERS -->
+    <div class="players">
+        <div class="player-panel">
+            <h3 id="teamAPlayersHeader"><i class="bi bi-people-fill"></i> Team A Players</h3>
+            <h4 style="color: var(--led-green); margin: 10px 0 5px 0; font-size: 1rem;">Active Players</h4>
+            <div id="activePlayersA" class="player-list"></div>
+            <h4 style="color: var(--court-orange); margin: 15px 0 5px 0; font-size: 1rem;">Substitutes</h4>
+            <div id="substitutePlayersA" class="player-list"></div>
+        </div>
+        <div class="player-panel">
+            <h3 id="teamBPlayersHeader"><i class="bi bi-people-fill"></i> Team B Players</h3>
+            <h4 style="color: var(--led-green); margin: 10px 0 5px 0; font-size: 1rem;">Active Players</h4>
+            <div id="activePlayersB" class="player-list"></div>
+            <h4 style="color: var(--court-orange); margin: 15px 0 5px 0; font-size: 1rem;">Substitutes</h4>
+            <div id="substitutePlayersB" class="player-list"></div>
+        </div>
+    </div>
+
+    <!-- ADD PLAYER -->
+    <div class="add-player-section">
+        <h3><i class="bi bi-person-plus-fill"></i> Add New Player</h3>
+        <div class="row">
+            <input id="playerNameInput" placeholder="Enter Player Name">
+            <select id="playerTeamSelector" class="enhanced-dropdown">
+                <option value="A" id="teamAOption">Team A</option>
+                <option value="B" id="teamBOption">Team B</option>
+            </select>
+            <select id="playerStatusSelector" class="enhanced-dropdown">
+                <option value="1">Active</option>
+                <option value="0">Substitute</option>
+            </select>
+            <button onclick="addPlayer()">Add Player</button>
+        </div>
+    </div>
+</div>
+
+<!-- EXISTING PLAYER POPUP -->
+<div class="popup-bg" id="popupBg">
+    <div class="popup-box">
+        <h2>Player Added</h2>
+        <p id="popupText"></p>
+        <button onclick="closePopup()">OK</button>
+    </div>
+</div>
+
+<!-- WINNER POPUP -->
+<div class="popup-bg" id="winnerPopupBg">
+    <div class="popup-box">
+        <h2><i class="bi bi-trophy-fill"></i> Game Finished</h2>
+        <p id="winnerText"></p>
+        <button onclick="closeWinnerPopup()">OK</button>
+    </div>
+</div>
+
+<!-- SUBSTITUTION POPUP -->
+<div class="popup-bg" id="substitutionPopupBg">
+    <div class="popup-box">
+        <h2><i class="bi bi-arrow-left-right"></i> Player Substitution</h2>
+        <p id="substitutionText"></p>
+        <div id="substitutePlayersList"></div>
+        <button onclick="closeSubstitutionPopup()">Cancel</button>
+    </div>
+</div>
+
+<script>
+
+const API_URL = "api.php";
+let players = [];
+let masterInterval = null;
+
+/* TIME FORMAT HELPERS */
+function parseGameTime(text){
+    let [m,s] = text.split(":").map(Number);
+    return m*60 + s;
+}
+function formatGame(sec){
+    return `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+}
+
+/* MASTER TIMER */
+function toggleMasterTimer(){
+    let btn = document.getElementById("masterStartStop");
+
+    if(masterInterval){
+        clearInterval(masterInterval);
+        masterInterval = null;
+        btn.innerHTML = "<i class='bi bi-play-fill'></i> Start";
+        btn.className = "btn-success";
+        return;
+    }
+
+    masterInterval = setInterval(()=>{
+        let gameInput = document.getElementById("gameTimer");
+        let sec = parseGameTime(gameInput.value);
+        if(sec>0){
+            sec--;
+            gameInput.value = formatGame(sec);
+        } else if(sec === 0) {
+            // Auto finish game when timer reaches 0:00
+            clearInterval(masterInterval);
+            masterInterval = null;
+            btn.innerHTML = "<i class='bi bi-play-fill'></i> Start";
+            btn.className = "btn-success";
+            setTimeout(() => finishGame(), 1000); // 1 second delay for dramatic effect
+        }
+
+        let shotInput = document.getElementById("shotClock");
+        let shot = Number(shotInput.value);
+        if(shot>0){
+            shot--;
+            shotInput.value = shot;
+        }
+    },1000);
+
+    btn.innerHTML = "<i class='bi bi-pause-fill'></i> Stop";
+    btn.className = "btn-danger";
+}
+
+function resetAllTimers(){
+    clearInterval(masterInterval);
+    masterInterval = null;
+    let btn = document.getElementById("masterStartStop");
+    btn.innerHTML = "▶ Start";
+    btn.className = "btn-success";
+    document.getElementById("gameTimer").value = "12:00";
+    document.getElementById("shotClock").value = "24";
+}
+
+/* DATABASE SYNC FUNCTIONS */
+async function fetchState(){
+    const res = await fetch(`${API_URL}?action=get_state`);
+    const data = await res.json();
+    if(data.success){
+        players = data.players.map(p=>({
+            id:p.id, team:p.team_id==1?'A':'B', name:p.name,
+            points:p.points, rebounds:p.rebounds,
+            assists:p.assists, fouls:p.fouls,
+            technical_fouls:p.technical_fouls || 0, on_court:p.on_court || 0
+        }));
+
+        document.getElementById("teamAScore").innerText =
+            players.filter(p=>p.team=='A').reduce((a,b)=>a+parseInt(b.points||0),0);
+
+        document.getElementById("teamBScore").innerText =
+            players.filter(p=>p.team=='B').reduce((a,b)=>a+parseInt(b.points||0),0);
+
+        document.getElementById("timeoutA").innerText = data.teams[0].timeouts;
+        document.getElementById("timeoutB").innerText = data.teams[1].timeouts;
+        document.getElementById("teamFoulsA").innerText = data.teams[0].team_fouls || 0;
+        document.getElementById("teamFoulsB").innerText = data.teams[1].team_fouls || 0;
+        
+        updateTeamFouls();
+
+        renderPlayers();
+    }
+}
+
+async function adjustTimeout(team,delta){
+    const team_id = team=='A'?1:2;
+    const current = parseInt(
+        team=='A'
+        ? document.getElementById("timeoutA").innerText
+        : document.getElementById("timeoutB").innerText
+    );
+    const newVal = Math.max(0,current+delta);
+
+    await fetch(API_URL+"?action=set_timeouts",{
+        method:"POST",
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({team_id,timeouts:newVal})
+    });
+    fetchState();
+}
+
+async function addPlayer(){
+    const name = document.getElementById("playerNameInput").value.trim();
+    const team = document.getElementById("playerTeamSelector").value;
+    const status = parseInt(document.getElementById("playerStatusSelector").value);
+    if(!name) {
+        showNotification('Please enter a player name', 'error');
+        return;
+    }
+
+    const activeCount = players.filter(p => p.team === team && p.on_court == 1).length;
+    if(status === 1 && activeCount >= 5) {
+        showNotification('Maximum 5 active players per team allowed', 'error');
+        return;
+    }
+
+    try {
+        const response = await fetch(API_URL+"?action=add_player",{
+            method:"POST",
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({name,team_id:team==='A'?1:2,on_court:status})
+        });
+        const result = await response.json();
+        console.log('Add player result:', result);
+        
+        if(result.success) {
+            showNotification(`Player ${name} added successfully`, 'success');
+            document.getElementById("playerNameInput").value = "";
+            fetchState();
+        } else {
+            showNotification(`Failed to add player: ${result.error}`, 'error');
+        }
+    } catch(error) {
+        console.error('Add player error:', error);
+        showNotification('Network error adding player', 'error');
+    }
+}
+
+async function removePlayer(id){
+    await fetch(API_URL+"?action=remove_player",{
+        method:"POST",
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({player_id:id})
+    });
+    fetchState();
+}
+
+async function addPlayerStat(id,stat,value=1,team=null){
+    // Reset shot clock on scoring but possession goes to opposing team
+    if(stat === 'points' && team) {
+        resetShotClock();
+        const opposingTeam = team === 'A' ? 'B' : 'A';
+        setPossession(opposingTeam);
+    }
+    
+    // Stop clock for fouls
+    if(stat === 'fouls' || stat === 'technical_fouls') {
+        stopClock();
+        showNotification(`Clock stopped: ${stat === 'fouls' ? 'Personal Foul' : 'Technical Foul'}`, 'info');
+    }
+    
+    await fetch(API_URL+"?action=add_player_stat",{
+        method:"POST",
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({player_id:id,stat,value})
+    });
+    
+    fetchState();
+}
+
+function renderPlayers(){
+    const activeA = document.getElementById("activePlayersA");
+    const activeB = document.getElementById("activePlayersB");
+    const subA = document.getElementById("substitutePlayersA");
+    const subB = document.getElementById("substitutePlayersB");
+    
+    activeA.innerHTML = "";
+    activeB.innerHTML = "";
+    subA.innerHTML = "";
+    subB.innerHTML = "";
+
+    players.forEach(p=>{
+        const html = `
+        <div class="player-item ${p.on_court ? 'player-on-court' : 'player-off-court'}">
+            <div class="player-info">
+                <div class="player-name">${p.name}</div>
+                <div class="player-stats">PTS:${p.points} REB:${p.rebounds} AST:${p.assists} F:${p.fouls} T:${p.technical_fouls || 0}</div>
+            </div>
+            <div class="player-controls">
+                <button onclick="addPlayerStat(${p.id},'points',1,'${p.team}')">+1</button>
+                <button onclick="addPlayerStat(${p.id},'points',2,'${p.team}')">+2</button>
+                <button onclick="addPlayerStat(${p.id},'points',3,'${p.team}')">+3</button>
+                <button onclick="addPlayerStat(${p.id},'rebounds')">REB</button>
+                <button onclick="addPlayerStat(${p.id},'assists')">AST</button>
+                <button onclick="addPlayerStat(${p.id},'fouls')">F</button>
+                <button onclick="addPlayerStat(${p.id},'technical_fouls')">T</button>
+                ${p.on_court == 1 ? `<button onclick="substitutePlayer(${p.id},'${p.team}')" style="background: #007bff; color: white;">SUB</button>` : ''}
+                <button class="btn-danger" onclick="removePlayer(${p.id})"><i class='bi bi-x-lg'></i></button>
+            </div>
+        </div>`;
+
+        if(p.team=='A') {
+            if(p.on_court == 1) activeA.innerHTML += html;
+            else subA.innerHTML += html;
+        } else {
+            if(p.on_court == 1) activeB.innerHTML += html;
+            else subB.innerHTML += html;
+        }
+    });
+}
+
+function closePopup(){
+    document.getElementById("popupBg").style.display = "none";
+}
+
+async function finishGame() {
+    const res = await fetch(`${API_URL}?action=finish_game`, { method: 'POST' });
+    const data = await res.json();
+
+    document.getElementById("winnerText").innerText = data.message;
+    document.getElementById("winnerPopupBg").style.display = "flex";
+    clearInterval(masterInterval);
+    
+    // Reset team names
+    localStorage.removeItem('teamAName');
+    localStorage.removeItem('teamBName');
+    document.getElementById('teamAName').value = '';
+    document.getElementById('teamBName').value = '';
+}
+
+async function newGame() {
+    // Clear all players from database
+    await fetch(`${API_URL}?action=clear_all_players`, { method: 'POST' });
+    
+    // Reset scoreboard
+    await fetch(`${API_URL}?action=reset_scoreboard`, { method: 'POST' });
+    
+    // Reset team names
+    localStorage.removeItem('teamAName');
+    localStorage.removeItem('teamBName');
+    document.getElementById('teamAName').value = '';
+    document.getElementById('teamBName').value = '';
+    
+    // Reset timers
+    resetAllTimers();
+    
+    // Reset quarter
+    document.getElementById('quarterSelect').value = 'Q1';
+    
+    showNotification('New game started - all data cleared', 'success');
+    fetchState();
+}
+
+function closeWinnerPopup() {
+    document.getElementById("winnerPopupBg").style.display = "none";
+    fetchState();
+}
+
+function resetShotClock(){
+    document.getElementById("shotClock").value = "24";
+}
+
+function changeQuarter(){
+    const quarter = document.getElementById("quarterSelect").value;
+    
+    // Set timer based on period
+    if(quarter === 'HALFTIME'){
+        document.getElementById("gameTimer").value = "15:00";
+        clearInterval(masterInterval);
+        masterInterval = null;
+        document.getElementById("masterStartStop").innerHTML = "<i class='bi bi-play-fill'></i> Start";
+        document.getElementById("masterStartStop").className = "btn-success";
+    } else if(quarter === 'OT'){
+        document.getElementById("gameTimer").value = "5:00";
+    } else if(['Q1','Q2','Q3','Q4'].includes(quarter)){
+        document.getElementById("gameTimer").value = "12:00";
+    }
+    
+    // Enable start/stop button for all periods
+    document.getElementById("masterStartStop").disabled = false;
+    
+    // Reset team fouls for new quarters
+    if(['Q1','Q2','Q3','Q4'].includes(quarter)){
+        resetTeamFoulsForQuarter();
+    }
+    
+    // Reset shot clock for new periods
+    if(['Q1','Q2','Q3','Q4','OT'].includes(quarter)){
+        resetShotClock();
+    }
+    
+    updateTeamFouls();
+}
+
+async function resetTeamFoulsForQuarter(){
+    await fetch(API_URL+"?action=reset_quarter_fouls",{
+        method:"POST",
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({})
+    });
+    fetchState();
+}
+
+function togglePossession(){
+    const arrow = document.getElementById("possessionArrow");
+    arrow.classList.toggle("possession-left");
+    resetShotClock();
+}
+
+function setPossession(team){
+    const arrow = document.getElementById("possessionArrow");
+    if(team === 'A'){
+        arrow.classList.add("possession-left"); // Arrow points left = Team A
+    } else {
+        arrow.classList.remove("possession-left"); // Arrow points right = Team B
+    }
+}
+
+
+
+async function addTeamFoul(team){
+    const teamId = team === 'A' ? 1 : 2;
+    const quarter = document.getElementById("quarterSelect").value;
+    
+    await fetch(API_URL+"?action=add_team_foul",{
+        method:"POST",
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({team_id:teamId, quarter})
+    });
+    
+    // Reset shot clock and give possession to fouled team
+    resetShotClock();
+    setPossession(team === 'A' ? 'B' : 'A');
+    
+    fetchState();
+}
+
+async function togglePlayerCourt(playerId, isSubstitution = false){
+    const player = players.find(p => p.id === playerId);
+    const activeCount = players.filter(p => p.team === player.team && p.on_court).length;
+    
+    if(!isSubstitution && !player.on_court && activeCount >= 5) {
+        showNotification('Maximum 5 active players per team allowed', 'error');
+        return;
+    }
+    
+    await fetch(API_URL+"?action=toggle_player_court",{
+        method:"POST",
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({player_id:playerId})
+    });
+    fetchState();
+}
+
+function updateTeamFouls(){
+    const foulsA = parseInt(document.getElementById("teamFoulsA").innerText || 0);
+    const foulsB = parseInt(document.getElementById("teamFoulsB").innerText || 0);
+    
+    document.getElementById("bonusA").innerText = foulsA >= 7 ? "BONUS" : "";
+    document.getElementById("bonusB").innerText = foulsB >= 7 ? "BONUS" : "";
+}
+
+function changePossession(reason){
+    resetShotClock();
+    togglePossession();
+}
+
+function handleGameEvent() {
+    const eventSelect = document.getElementById('gameEventSelect');
+    const event = eventSelect.value;
+    
+    if (!event) return;
+    
+    // Stop the clock for all events
+    stopClock();
+    
+    // Handle specific event logic
+    switch(event) {
+        case 'FOUL':
+        case 'VIOLATION':
+        case 'OUT_OF_BOUNDS':
+        case 'JUMP_BALL':
+        case 'TIMEOUT':
+        case 'SUBSTITUTION':
+        case 'INJURY':
+        case 'REVIEW':
+        case 'FREE_THROW':
+        case 'MADE_BASKET_LAST2MIN':
+        case 'END_PERIOD':
+        case 'END_GAME':
+        case 'OFFICIAL_STOP':
+            showNotification(`Clock stopped: ${event.replace('_', ' ')}`, 'info');
+            break;
+    }
+    
+    // Reset the dropdown
+    eventSelect.value = '';
+}
+
+function stopClock() {
+    if (masterInterval) {
+        clearInterval(masterInterval);
+        masterInterval = null;
+        const btn = document.getElementById('masterStartStop');
+        btn.innerHTML = "<i class='bi bi-play-fill'></i> Start";
+        btn.className = "btn-success";
+    }
+}
+
+function substitutePlayer(playerId, team){
+    console.log('SUB clicked for player:', playerId, 'team:', team);
+    if(!players || players.length === 0) {
+        showNotification('Player data not loaded', 'error');
+        return;
+    }
+    
+    const player = players.find(p => p.id == playerId);
+    if(!player) {
+        showNotification('Player not found', 'error');
+        return;
+    }
+    
+    const benchPlayers = players.filter(p => p.team === team && p.on_court == 0);
+    if(benchPlayers.length === 0) {
+        showNotification('No bench players available for substitution', 'error');
+        return;
+    }
+    
+    const playerName = player.name;
+    document.getElementById('substitutionText').textContent = `Select a substitute for ${playerName}:`;
+    
+    const playersList = document.getElementById('substitutePlayersList');
+    playersList.innerHTML = '';
+    
+    benchPlayers.forEach(p => {
+        const button = document.createElement('button');
+        button.textContent = p.name;
+        button.style.width = '100%';
+        button.style.margin = '5px 0';
+        button.onclick = async function() {
+            await fetch(API_URL+"?action=toggle_player_court",{
+                method:"POST",
+                headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({player_id:playerId})
+            });
+            await fetch(API_URL+"?action=toggle_player_court",{
+                method:"POST",
+                headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({player_id:p.id})
+            });
+            showNotification(`${playerName} substituted with ${p.name}`, 'success');
+            closeSubstitutionPopup();
+            fetchState();
+        };
+        playersList.appendChild(button);
+    });
+    
+    const popup = document.getElementById('substitutionPopupBg');
+    console.log('Popup element:', popup);
+    popup.style.display = 'flex';
+}
+
+function closeSubstitutionPopup() {
+    document.getElementById('substitutionPopupBg').style.display = 'none';
+}
+
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => notification.classList.add('show'), 100);
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => document.body.removeChild(notification), 300);
+    }, 3000);
+}
+
+async function saveTeamName(team) {
+    const teamName = document.getElementById(`team${team}Name`).value.trim();
+    if (teamName) {
+        localStorage.setItem(`team${team}Name`, teamName);
+        
+        // Update database
+        const teamId = team === 'A' ? 1 : 2;
+        await fetch(`${API_URL}?action=update_team_name`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({team_id: teamId, name: teamName})
+        });
+        
+        showNotification(`Team ${team} name saved: ${teamName}`, 'success');
+    }
+    updatePlayerDropdown();
+}
+
+async function saveCurrentTeam() {
+    const teamSlot = document.getElementById('saveTeamSlot').value;
+    const teamName = document.getElementById(`team${teamSlot}Name`).value.trim();
+    
+    if (!teamName || teamName === 'Team A' || teamName === 'Team B') {
+        showNotification('Please enter a custom team name first', 'error');
+        return;
+    }
+    
+    const teamId = teamSlot === 'A' ? 1 : 2;
+    
+    try {
+        const res = await fetch(`${API_URL}?action=save_team_template`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({team_id: teamId})
+        });
+        
+        const data = await res.json();
+        console.log('Save template result:', data);
+        
+        if (data.success) {
+            showNotification(`${teamName} saved as template`, 'success');
+            refreshSavedTeams();
+        } else {
+            showNotification(`Failed to save team template: ${data.error}`, 'error');
+        }
+    } catch (error) {
+        console.error('Save template error:', error);
+        showNotification('Network error saving template', 'error');
+    }
+}
+
+async function refreshSavedTeams() {
+    const res = await fetch(`${API_URL}?action=get_saved_teams`);
+    const data = await res.json();
+    
+    const select = document.getElementById('savedTeamsSelect');
+    select.innerHTML = '<option value="">Select Saved Team</option>';
+    
+    if (data.success && data.teams) {
+        data.teams.forEach(teamName => {
+            const option = document.createElement('option');
+            option.value = teamName;
+            option.textContent = teamName;
+            select.appendChild(option);
+        });
+    }
+}
+
+async function loadSavedTeam() {
+    const teamName = document.getElementById('savedTeamsSelect').value;
+    const targetSlot = document.getElementById('loadTeamSlot').value;
+    
+    if (!teamName) {
+        showNotification('Please select a team to load', 'error');
+        return;
+    }
+    
+    const res = await fetch(`${API_URL}?action=load_team`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({team_name: teamName, target_slot: targetSlot})
+    });
+    
+    const data = await res.json();
+    if (data.success) {
+        showNotification(`${teamName} loaded as Team ${targetSlot}`, 'success');
+        
+        // Update UI
+        document.getElementById(`team${targetSlot}Name`).value = teamName;
+        localStorage.setItem(`team${targetSlot}Name`, teamName);
+        updatePlayerDropdown();
+        fetchState();
+    } else {
+        showNotification('Failed to load team', 'error');
+    }
+}
+
+function updatePlayerDropdown() {
+    const teamAName = document.getElementById('teamAName').value || 'Team A';
+    const teamBName = document.getElementById('teamBName').value || 'Team B';
+    
+    document.getElementById('teamAOption').textContent = teamAName;
+    document.getElementById('teamBOption').textContent = teamBName;
+    document.getElementById('teamAPlayersHeader').innerHTML = `<i class="bi bi-people-fill"></i> ${teamAName} Players`;
+    document.getElementById('teamBPlayersHeader').innerHTML = `<i class="bi bi-people-fill"></i> ${teamBName} Players`;
+    
+    document.getElementById('saveTeamAOption').textContent = `Save ${teamAName}`;
+    document.getElementById('saveTeamBOption').textContent = `Save ${teamBName}`;
+}
+
+function updateSaveTeamOptions() {
+    updatePlayerDropdown();
+}
+
+function loadTeamNames() {
+    const teamAName = localStorage.getItem('teamAName');
+    const teamBName = localStorage.getItem('teamBName');
+    
+    if (teamAName) {
+        document.getElementById('teamAName').value = teamAName;
+    }
+    if (teamBName) {
+        document.getElementById('teamBName').value = teamBName;
+    }
+    updatePlayerDropdown();
+}
+
+
+
+window.onload = function() {
+    loadTeamNames();
+    fetchState();
+    refreshSavedTeams();
+};
+</script>
+
+</body>
+</html>
